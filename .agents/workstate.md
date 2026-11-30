@@ -5,7 +5,7 @@
 
 ## 当前焦点
 
-- 分支 `fix/inbox-library-snapshot-closeout`，PR #137（https://github.com/kimmywork/myz/pull/137）。评审修复已 CI 全绿；随后追加 7 项新需求（素材页移除/缓存区存为记录+拼图入口/popup 单入口/保存即采快照/Inbox 预览收起侧栏/图片类型记录+预览），待提交推送。
+- 分支 `fix/inbox-library-snapshot-closeout`，PR #137（https://github.com/kimmywork/myz/pull/137）。素材页移除、缓存区拼图入口、popup 单入口、保存即采快照、Inbox 预览收起侧栏均已落地；图片记录相关改动按用户要求撤回（尚未设计），新一轮 CodeRabbit 5 条已处理，待提交推送。
 - 文库改为**列表唯一视图**（卡片/切换/`dashboardView` 全删）；Inbox 详情改为半屏快照视图；快照定位用 `anchorText`（块/行内标签区别剥离）+ Markdown 兜底，已修 `<li>` 采集；首尾无划线内容只隐藏边界之后的块，保留模糊 hint + 可展开的「…」缝。
 
 ## 状态

@@ -6,11 +6,9 @@ import {
   getRecordKindLabel,
   hostnameForRecord,
 } from "@myz/shared/recordDisplay";
-import { RECORD_KINDS } from "@myz/shared/types";
-import { defineComponent, ref } from "vue";
+import { defineComponent, ref, watch } from "vue";
 import type { PropType } from "vue";
 import { useRouter } from "vue-router";
-import { RecordImagePreview } from "../highlight-viewer/RecordImagePreview.jsx";
 import { ViewerSnapshotView } from "../highlight-viewer/ViewerSnapshotView.jsx";
 import { inboxStatusPill } from "./inbox-utils.js";
 import type { InboxQueueItem } from "@/background/messages/inbox";
@@ -58,10 +56,18 @@ export default defineComponent({
   },
   setup(props) {
     const router = useRouter();
-    const openError = ref("");
+    // An error belongs to the record that triggered it; switching rows must
+    // not leave someone else's failure on screen (CodeRabbit #137).
+    const openError = ref<{ id: string; message: string } | null>(null);
     const reportOpenError = (message: string) => {
-      openError.value = message;
+      openError.value = { id: props.item.record.id, message };
     };
+    watch(
+      () => props.item.record.id,
+      () => {
+        openError.value = null;
+      },
+    );
 
     return () => {
       const record = props.item.record;
@@ -95,15 +101,9 @@ export default defineComponent({
           <div class="flex-1 space-y-4 overflow-y-auto p-3">
             <section>
               <h3 class="mb-1 text-tag font-semibold uppercase tracking-wide text-muted">
-                {record.kind === RECORD_KINDS.IMAGE
-                  ? "图片"
-                  : locator
-                    ? "原文文档"
-                    : "原文快照与上下文"}
+                {locator ? "原文文档" : "原文快照与上下文"}
               </h3>
-              {record.kind === RECORD_KINDS.IMAGE ? (
-                <RecordImagePreview record={record} />
-              ) : locator ? (
+              {locator ? (
                 <div class="space-y-2">
                   <p class="text-compact text-muted">
                     PDF / EPUB 划线没有网页快照，请在阅读器中查看原文位置。
@@ -112,7 +112,7 @@ export default defineComponent({
                     class="inline-flex h-8 items-center rounded-control border border-line px-3 text-compact font-semibold text-muted transition hover:border-accent hover:text-accent-text"
                     type="button"
                     onClick={() => {
-                      openError.value = "";
+                      openError.value = null;
                       if (locator.kind === "epub") {
                         void openEpubInWorkspace(router, record, {
                           onError: reportOpenError,
@@ -126,9 +126,9 @@ export default defineComponent({
                   >
                     打开文档
                   </button>
-                  {openError.value ? (
+                  {openError.value?.id === record.id ? (
                     <p class="text-caption text-error" role="status">
-                      {openError.value}
+                      {openError.value.message}
                     </p>
                   ) : null}
                 </div>

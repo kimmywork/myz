@@ -85,7 +85,7 @@ test("stitch_editor_imports_cache_and_switches_modes", async () => {
   await stitch.waitForSelector(".stage-canvas");
 });
 
-test("staging_picker_saves_image_records_and_opens_stitch_without_selection", async () => {
+test("staging_picker_opens_stitch_without_selection", async () => {
   const stitch = await harness.openStitch();
   await send(stitch, "myz:clearStagedAssets");
   const dataUrl = await makePngDataUrl(stitch);
@@ -100,19 +100,8 @@ test("staging_picker_saves_image_records_and_opens_stitch_without_selection", as
   await expect(stitch.locator(".dropzone")).toContainText(
     "点击或拖拽图片到这里",
   );
-
-  await stitch.reload();
-  await stitch.waitForSelector(".staging-item", { timeout: 8000 });
-  await stitch.locator(".staging-item").first().click();
-  await stitch.getByRole("button", { name: "存为记录" }).first().click();
-  await expect(stitch.locator(".staging-toolbar")).toContainText(
-    "已存为 1 条记录",
-  );
-  const records = await send<Array<{ kind: string }>>(
-    stitch,
-    "myz:getAllHighlights",
-  );
-  expect(records.some((record) => record.kind === "image")).toBe(true);
+  // Image records are not designed yet: no 存为记录 action in the picker.
+  await expect(stitch.getByRole("button", { name: "存为记录" })).toHaveCount(0);
 });
 
 test("selection_screenshot_stages_and_names", async () => {

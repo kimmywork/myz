@@ -19,19 +19,16 @@ export default defineComponent({
     ...highlightItemProps,
   },
   setup(props) {
-    const { kind, kindIcon, sourceTitle, isClip, isImage, pageLabel } =
+    const { kind, kindIcon, sourceTitle, isClip, pageLabel } =
       useHighlightItem(props)
     const KindIcon = kindIcon
 
     return () => {
       const record = props.record!
-      // An image record is identified by its kind, not by the capture's file
-      // name; the name stays in the meta line and the full preview on click.
-      const title = isImage.value
-        ? "图片"
-        : plainExcerpt(record.text || record.note || record.title) || "（无正文）"
+      const title =
+        plainExcerpt(record.text || record.note || record.title) || "（无正文）"
       const meta = [
-        isImage.value ? record.title || "图片" : sourceTitle.value,
+        sourceTitle.value,
         props.formatDateTime!(record.createdAt),
         pageLabel.value,
       ]

@@ -144,23 +144,6 @@
   color: var(--c-on-accent);
 }
 
-.staging-item-save {
-  position: absolute;
-  bottom: var(--sp-2);
-  left: var(--sp-2);
-  padding: 2px 8px;
-  border-radius: var(--r-pill);
-  background: var(--c-surface);
-  color: var(--c-accent);
-  font-size: var(--fs-xs);
-  cursor: pointer;
-}
-
-.staging-item-save:hover {
-  background: var(--c-accent);
-  color: var(--c-on-accent);
-}
-
 .staging-foot {
   position: sticky;
   bottom: 0;

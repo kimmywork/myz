@@ -58,6 +58,8 @@ export const useUIStore = defineStore("ui", () => {
    * the store keeps every record so direct detail/viewer links still work.
    */
   const nonKeptTargets = ref<ReadonlySet<string>>(new Set());
+  const inboxStatusReady = ref(false);
+  const inboxStatusError = ref("");
   let latestInboxStatusRequest = 0;
   async function loadInboxStatuses() {
     const requestId = ++latestInboxStatusRequest;
@@ -75,11 +77,18 @@ export const useUIStore = defineStore("ui", () => {
         }
       }
       nonKeptTargets.value = targets;
+      inboxStatusReady.value = true;
+      inboxStatusError.value = "";
     } catch {
       // Keep the last known-good exclusions: a failed refresh must never leak
-      // pending/archived records back into the library. The next inbox/sync
-      // event retries.
+      // pending/archived records back into the library. Expose a retry instead.
+      if (requestId === latestInboxStatusRequest) {
+        inboxStatusError.value = "无法读取收件箱状态，文库暂不显示记录";
+      }
     }
+  }
+  function retryInboxStatus() {
+    void loadInboxStatuses();
   }
   let inboxUnsubscribe: (() => void) | null = null;
   function initializeInboxStatus() {
@@ -93,11 +102,15 @@ export const useUIStore = defineStore("ui", () => {
   }
 
   const filteredHighlightsBase = computed(() =>
-    highlightsStore.highlights.filter(
-      (item) =>
-        !nonKeptTargets.value.has(recordIdForHighlight(item.id)) &&
-        matchesFilters(item, filters, searchNeedle.value),
-    ),
+    // Until the first successful status load the library would otherwise show
+    // pending/archived records as if they were kept (CodeRabbit #137).
+    inboxStatusReady.value
+      ? highlightsStore.highlights.filter(
+          (item) =>
+            !nonKeptTargets.value.has(recordIdForHighlight(item.id)) &&
+            matchesFilters(item, filters, searchNeedle.value),
+        )
+      : [],
   );
 
   const pageGroups = computed(() =>
@@ -280,6 +293,8 @@ export const useUIStore = defineStore("ui", () => {
     resetFilters,
     applyQuickSearch,
     initializeInboxStatus,
+    retryInboxStatus,
+    inboxStatusError,
     setPageFilter,
     clearPageFilter,
     loadMore,

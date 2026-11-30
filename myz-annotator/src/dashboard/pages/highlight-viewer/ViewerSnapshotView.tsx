@@ -270,8 +270,15 @@ export const ViewerSnapshotView = defineComponent({
       if (Math.abs(delta) > 1) {
         // Instant compensation, same frame: a smooth glide would move the
         // anchor mid-flight, violating 「点击部分的位置始终保持不变」.
-        const container = root.closest(".myz-workspace__body");
-        (container as HTMLElement | null)?.scrollBy({ top: delta });
+        // The library scrolls .myz-workspace__body; the Inbox panel scrolls
+        // its own overflow-y-auto wrapper. Find whichever actually owns it.
+        let container: HTMLElement | null = root.parentElement;
+        while (container) {
+          const overflow = getComputedStyle(container).overflowY;
+          if (overflow === "auto" || overflow === "scroll") break;
+          container = container.parentElement;
+        }
+        container?.scrollBy({ top: delta });
       }
     }
 

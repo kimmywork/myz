@@ -69,15 +69,12 @@ export default defineComponent({
                 item={a.detailItem.value}
                 pageRecords={detailPageRecords.value}
                 onSelectRecord={(recordId) => {
-                  // A mark on the snapshot may belong to another Inbox tab
-                  // (or to a kept/archived record outside this tab entirely).
-                  const item =
-                    a.tabItems.value.find(
-                      (candidate) => candidate.record.id === recordId,
-                    ) ??
-                    a.workingSet.value.find(
-                      (candidate) => candidate.record.id === recordId,
-                    );
+                  // Only tab items can be shown in this panel (detailItem is
+                  // resolved from tabItems). A kept/archived mark from the
+                  // snapshot belongs on its own detail route instead.
+                  const item = a.tabItems.value.find(
+                    (candidate) => candidate.record.id === recordId,
+                  );
                   if (item) a.openDetail(item);
                   else void router.push(`/highlights/${recordId}`);
                 }}

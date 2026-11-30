@@ -99,11 +99,16 @@ describe("snapshot anchor resolution", () => {
     ).toBe("该事件仅公开原生 MIME 类型");
   });
 
-  it("strips a fenced code language identifier", () => {
-    expect(recordAnchorText({ text: "```js\nanswer()\n```" })).toBe(
-      "answer()\n",
+  it("strips fenced code but preserves its literal markers", () => {
+    expect(recordAnchorText({ text: "```js\nanswer()\n```" })).toBe("answer()");
+    expect(recordAnchorText({ text: "```\nanswer()\n```" })).toBe("answer()");
+    expect(recordAnchorText({ text: "~~~ts\nconst **x** = 1\n~~~" })).toBe(
+      "const **x** = 1",
     );
-    expect(recordAnchorText({ text: "```\nanswer()\n```" })).toBe("answer()\n");
+    // An inline fence on its own line is only a language header, not code.
+    expect(
+      recordAnchorText({ text: "outer **bold**\n```js\nx**y\n```\ntail" }),
+    ).toBe("outer bold\nx**y\ntail");
   });
 
   it("prefers the stored plain anchor over a Markdown strip", () => {

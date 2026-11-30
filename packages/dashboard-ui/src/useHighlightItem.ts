@@ -1,9 +1,4 @@
-import {
-  Bookmark,
-  FileText,
-  Highlighter,
-  Image as ImageIcon,
-} from "@lucide/vue"
+import { Bookmark, FileText, Highlighter } from "@lucide/vue"
 import { type MyZRecord, RECORD_KINDS, getRecordKind } from "@myz/shared"
 import { computed, ref } from "vue"
 import type { PropType } from "vue"
@@ -13,7 +8,6 @@ const KIND_ICON: Record<string, typeof Bookmark> = {
   [RECORD_KINDS.BOOKMARK]: Bookmark,
   [RECORD_KINDS.HIGHLIGHT]: Highlighter,
   [RECORD_KINDS.CLIP]: FileText,
-  [RECORD_KINDS.IMAGE]: ImageIcon,
 }
 
 interface HighlightItemProps {
@@ -119,7 +113,6 @@ export function useHighlightItem(props: HighlightItemProps) {
     pageLabel,
     isEpub,
     isClip: computed(() => kind.value === RECORD_KINDS.CLIP),
-    isImage: computed(() => kind.value === RECORD_KINDS.IMAGE),
     isHighlight: computed(() => kind.value === RECORD_KINDS.HIGHLIGHT),
   }
 }

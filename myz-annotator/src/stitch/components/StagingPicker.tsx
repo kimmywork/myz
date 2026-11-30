@@ -3,7 +3,6 @@ import { confirmDestructive } from "@myz/shared/dialogs";
 import { defineComponent, onMounted, ref } from "vue";
 import { formatAssetSize, type StagedAssetKind } from "../staged-asset";
 import { useStagingStore } from "../stores/staging";
-import { useAssetRecords } from "../use-asset-records.js";
 import { Button } from "./ui";
 
 const KIND_LABEL: Record<StagedAssetKind, string> = {
@@ -22,38 +21,8 @@ export default defineComponent({
   setup(_props, { emit }) {
     const staging = useStagingStore();
     const selected = ref<Set<string>>(new Set());
-    const status = ref("");
-    const records = useAssetRecords({
-      onSaved: (count) => {
-        status.value = `已存为 ${count} 条记录`;
-      },
-      onPartial: (saved, failed) => {
-        status.value = `已存 ${saved} 条，${failed} 条失败`;
-      },
-      clearSelection: (ids) => {
-        const next = new Set(selected.value);
-        ids.forEach((id) => next.delete(id));
-        selected.value = next;
-      },
-    });
 
     onMounted(() => void staging.refresh());
-
-    function selectedAssets() {
-      return staging.items.filter((item) => selected.value.has(item.id));
-    }
-
-    async function saveSelected() {
-      status.value = "";
-      await records.save(selectedAssets());
-    }
-
-    async function saveOne(id: string, event: MouseEvent) {
-      event.stopPropagation();
-      status.value = "";
-      const asset = staging.items.find((item) => item.id === id);
-      if (asset) await records.save([asset]);
-    }
 
     function toggle(id: string) {
       const next = new Set(selected.value);
@@ -174,19 +143,6 @@ export default defineComponent({
                 <span class="muted-note">
                   已选 {selectedCount} 张 · 按选择顺序导入
                 </span>
-                <button
-                  type="button"
-                  class="link"
-                  disabled={selectedCount === 0 || records.saving.value}
-                  onClick={() => void saveSelected()}
-                >
-                  存为记录
-                </button>
-                {status.value ? (
-                  <span class="muted-note" role="status">
-                    {status.value}
-                  </span>
-                ) : null}
               </div>
               <div class="staging-grid">
                 {items.map((item) => (
@@ -211,16 +167,6 @@ export default defineComponent({
                         <Check size={14} />
                       </span>
                     ) : null}
-                    <span
-                      class="staging-item-save"
-                      role="button"
-                      title="存为记录"
-                      onClick={(event: MouseEvent) =>
-                        void saveOne(item.id, event)
-                      }
-                    >
-                      存为记录
-                    </span>
                     <span
                       class="staging-item-remove"
                       role="button"
