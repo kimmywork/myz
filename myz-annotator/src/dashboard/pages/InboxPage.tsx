@@ -54,6 +54,7 @@ export default defineComponent({
 
     return () => (
       <DashboardWorkspaceLayout
+        navHidden={Boolean(a.detailItem.value)}
         panelOpen={Boolean(a.detailItem.value)}
         panelWide
         onClosePanel={a.closeDetail}

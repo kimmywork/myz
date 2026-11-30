@@ -5,6 +5,7 @@ import {
   getRecordKindLabel,
   hostnameForRecord,
 } from "@myz/shared/recordDisplay";
+import { RECORD_KINDS } from "@myz/shared/types";
 import { defineComponent } from "vue";
 import type { PropType } from "vue";
 import { excerpt, inboxStatusPill } from "./inbox-utils.js";
@@ -36,7 +37,10 @@ export default defineComponent({
       return (
         <ListRow
           title={
-            excerpt(item.record.text || item.record.note, 200) || "（无正文）"
+            item.record.kind === RECORD_KINDS.IMAGE
+              ? "图片"
+              : excerpt(item.record.text || item.record.note, 200) ||
+                "（无正文）"
           }
           meta={meta}
           tone={item.record.kind === "clip" ? "clip" : "tag"}

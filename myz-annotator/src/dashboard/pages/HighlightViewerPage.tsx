@@ -1,9 +1,11 @@
 import { StatePanel } from "@myz/dashboard-ui";
+import { RECORD_KINDS } from "@myz/shared/types";
 import { computed, defineComponent, ref } from "vue";
 import DashboardWorkspaceLayout from "../components/DashboardWorkspaceLayout.jsx";
 import DeleteConfirmPopover from "../components/DeleteConfirmPopover.jsx";
 import { useHighlightsStore } from "../stores/highlights.js";
 import { useUIStore } from "../stores/ui.js";
+import { RecordImagePreview } from "./highlight-viewer/RecordImagePreview.jsx";
 import { useHighlightViewer } from "./highlight-viewer/useHighlightViewer.js";
 import ViewerEditPanel from "./highlight-viewer/ViewerEditPanel.jsx";
 import ViewerHeader from "./highlight-viewer/ViewerHeader.jsx";
@@ -54,19 +56,23 @@ export default defineComponent({
               <ViewerHeader api={a} />
               {a.editing.value ? <ViewerEditPanel api={a} /> : null}
             </div>
-            <ViewerSnapshotView
-              pageUrl={a.record.value?.sourceUrl || a.record.value?.url || ""}
-              records={a.pageRecords.value.map((item) => ({
-                id: item.id,
-                text: item.text,
-                anchorText: item.anchorText,
-                note: item.note,
-                color: item.color,
-                style: item.style,
-              }))}
-              activeId={a.recordId.value}
-              onSelectRecord={a.navigateToRecord}
-            />
+            {a.record.value.kind === RECORD_KINDS.IMAGE ? (
+              <RecordImagePreview record={a.record.value} />
+            ) : (
+              <ViewerSnapshotView
+                pageUrl={a.record.value?.sourceUrl || a.record.value?.url || ""}
+                records={a.pageRecords.value.map((item) => ({
+                  id: item.id,
+                  text: item.text,
+                  anchorText: item.anchorText,
+                  note: item.note,
+                  color: item.color,
+                  style: item.style,
+                }))}
+                activeId={a.recordId.value}
+                onSelectRecord={a.navigateToRecord}
+              />
+            )}
             <DeleteConfirmPopover />
           </div>
         );

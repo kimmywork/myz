@@ -156,7 +156,14 @@ export default defineComponent({
                 {() => h(activeComponent.value)}
               </ErrorBoundary>
             ) : (
-              <StagingPicker onImport={importFromStaging} />
+              <StagingPicker
+                onImport={importFromStaging}
+                onEdit={() => {
+                  // No staged image needed: the empty editor offers click-or-
+                  // drag local images (2026-11-30).
+                  phase.value = "edit";
+                }}
+              />
             )}
           </main>
 

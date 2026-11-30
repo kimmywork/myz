@@ -19,6 +19,7 @@ export default defineComponent({
   name: "DashboardWorkspaceLayout",
   props: {
     /** Right detail panel; the page fills `slots.panel`. */
+    navHidden: { type: Boolean, default: false },
     panelOpen: { type: Boolean, default: false },
     panelWide: { type: Boolean, default: false },
     onClosePanel: {
@@ -38,6 +39,7 @@ export default defineComponent({
     return () => (
       <WorkspaceShell
         navOpen={navOpen.value}
+        navHidden={props.navHidden}
         onCloseNav={controls.closeNav}
         panelOpen={props.panelOpen}
         panelWide={props.panelWide}

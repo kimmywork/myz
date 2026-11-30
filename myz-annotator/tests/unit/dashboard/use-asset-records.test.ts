@@ -7,7 +7,7 @@ vi.mock("@/messaging/invoke.js", () => ({
   invoke: (...args: unknown[]) => invokeMock(...args),
 }));
 
-import { useAssetRecords } from "@/dashboard/pages/assets/use-asset-records";
+import { useAssetRecords } from "@/stitch/use-asset-records";
 
 function asset(id: string): StagedAssetMeta {
   return {

@@ -10,6 +10,8 @@ export function recordKindLabel(kind: RECORD_KINDS): string {
       return "摘录"
     case RECORD_KINDS.BOOKMARK:
       return "来源"
+    case RECORD_KINDS.IMAGE:
+      return "图片"
     default:
       return "划线"
   }

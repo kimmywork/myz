@@ -8,7 +8,7 @@ import {
   sharedContext,
   videoDeepLink,
   videoTimeLabel,
-} from "@/dashboard/pages/assets/asset-records";
+} from "@/stitch/asset-records";
 
 function asset(
   id: string,
@@ -40,7 +40,7 @@ describe("buildAssetRecords", () => {
       }),
     ]);
 
-    expect(payload.kind).toBe(RECORD_KINDS.CLIP);
+    expect(payload.kind).toBe(RECORD_KINDS.IMAGE);
     expect(payload.text).toBe("the selected line");
     expect(payload.url).toBe("https://example.com/post/1");
     expect(payload.sourceUrl).toBe("https://example.com/post/1");

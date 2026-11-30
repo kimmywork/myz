@@ -80,7 +80,8 @@ export function buildAssetRecords(
     const hostname = hostnameOf(pageUrl);
 
     const payload: AssetRecordPayload = {
-      kind: RECORD_KINDS.CLIP,
+      // A capture is an image record, not a text 摘录 (2026-11-30).
+      kind: RECORD_KINDS.IMAGE,
       text,
       url,
       title: pageTitle || asset.name,

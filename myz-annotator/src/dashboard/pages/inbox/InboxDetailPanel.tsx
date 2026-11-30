@@ -6,9 +6,11 @@ import {
   getRecordKindLabel,
   hostnameForRecord,
 } from "@myz/shared/recordDisplay";
+import { RECORD_KINDS } from "@myz/shared/types";
 import { defineComponent, ref } from "vue";
 import type { PropType } from "vue";
 import { useRouter } from "vue-router";
+import { RecordImagePreview } from "../highlight-viewer/RecordImagePreview.jsx";
 import { ViewerSnapshotView } from "../highlight-viewer/ViewerSnapshotView.jsx";
 import { inboxStatusPill } from "./inbox-utils.js";
 import type { InboxQueueItem } from "@/background/messages/inbox";
@@ -93,9 +95,15 @@ export default defineComponent({
           <div class="flex-1 space-y-4 overflow-y-auto p-3">
             <section>
               <h3 class="mb-1 text-tag font-semibold uppercase tracking-wide text-muted">
-                {locator ? "原文文档" : "原文快照与上下文"}
+                {record.kind === RECORD_KINDS.IMAGE
+                  ? "图片"
+                  : locator
+                    ? "原文文档"
+                    : "原文快照与上下文"}
               </h3>
-              {locator ? (
+              {record.kind === RECORD_KINDS.IMAGE ? (
+                <RecordImagePreview record={record} />
+              ) : locator ? (
                 <div class="space-y-2">
                   <p class="text-compact text-muted">
                     PDF / EPUB 划线没有网页快照，请在阅读器中查看原文位置。

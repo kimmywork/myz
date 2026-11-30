@@ -324,3 +324,26 @@ test("连续删两条：撤销前一条不影响另一条", async () => {
   });
   await expect(page.locator("#para-2 .myz-highlight")).toHaveCount(0);
 });
+
+test("saving a highlight captures the page snapshot automatically", async () => {
+  if (!extensionId) throw new Error("extension id unavailable");
+  await createHighlight("#para-1", "auto snapshot");
+
+  // The capture is asynchronous (DOM extract + storage write); poll until the
+  // page's single snapshot appears.
+  const ext = await context.newPage();
+  await ext.goto(`chrome-extension://${extensionId}/src/popup/popup.html`);
+  let found = 0;
+  for (let attempt = 0; attempt < 20 && !found; attempt += 1) {
+    found = await ext.evaluate(async (url) => {
+      const result = (await chrome.runtime.sendMessage({
+        type: "myz:getSnapshotsForPage",
+        payload: { url },
+      })) as { data?: unknown[] };
+      return result?.data?.length ?? 0;
+    }, page.url());
+    if (!found) await ext.waitForTimeout(250);
+  }
+  expect(found).toBe(1);
+  await ext.close();
+});

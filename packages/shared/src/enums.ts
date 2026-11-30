@@ -2,6 +2,7 @@ export enum RECORD_KINDS {
   HIGHLIGHT = "highlight",
   CLIP = "clip",
   BOOKMARK = "bookmark",
+  IMAGE = "image",
 }
 
 export enum SOURCE_TYPES {

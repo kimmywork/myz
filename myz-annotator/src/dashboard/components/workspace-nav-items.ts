@@ -1,11 +1,4 @@
-import {
-  BookOpen,
-  Image,
-  Inbox,
-  LayoutGrid,
-  Library,
-  Settings,
-} from "@lucide/vue";
+import { BookOpen, Inbox, LayoutGrid, Library, Settings } from "@lucide/vue";
 import type { NavRailItem } from "@myz/dashboard-ui";
 
 /**
@@ -18,7 +11,6 @@ export const WORKSPACE_NAV_ITEMS: NavRailItem[] = [
   { key: "highlights", label: "文库", to: "/highlights", icon: Library },
   { key: "inbox", label: "Inbox", to: "/inbox", icon: Inbox },
   { key: "readers", label: "阅读", to: "/readers", icon: BookOpen },
-  { key: "assets", label: "素材", to: "/assets", icon: Image },
   { key: "stitch", label: "拼图", to: "/stitch", icon: LayoutGrid },
 ];
 
@@ -33,7 +25,6 @@ export const SETTINGS_NAV_ITEM = {
 export function activeNavKey(path: string): string {
   if (path.startsWith("/inbox")) return "inbox";
   if (path.startsWith("/readers")) return "readers";
-  if (path.startsWith("/assets")) return "assets";
   if (path.startsWith("/stitch")) return "stitch";
   return "highlights";
 }

@@ -40,6 +40,8 @@ export default defineComponent({
     /** Narrow-screen nav drawer is controlled by the page that fills it. */
     navOpen: { type: Boolean, default: false },
     onCloseNav: Function as PropType<() => void>,
+    /** Page-owned nav hide (e.g. Inbox preview): keeps the slot mounted. */
+    navHidden: { type: Boolean, default: false },
     /** Right detail panel (§4.27); below 1200 it becomes an overlay. */
     panelOpen: { type: Boolean, default: false },
     onClosePanel: Function as PropType<() => void>,
@@ -110,7 +112,9 @@ export default defineComponent({
     watch([() => props.panelOpen, isNarrow], () => {
       void setupPanelTrap()
     })
-    const navCollapsed = computed(() => navWidth.value === 0)
+    const navCollapsed = computed(
+      () => props.navHidden || navWidth.value === 0,
+    )
 
     const style = computed(() => ({
       "--ws-nav-w": navCollapsed.value
@@ -150,7 +154,7 @@ export default defineComponent({
     })
 
     return () => {
-      // Pages without nav content (素材/阅读/查看器) get no nav column at
+      // Pages without nav content (阅读/查看器) get no nav column at
       // all — an empty 240px column is worse than none (§4.27: the page only
       // fills regions; regions without content are not drawn).
       const hasNav = Boolean(slots.nav)
@@ -178,7 +182,10 @@ export default defineComponent({
               >
                 {slots.nav?.()}
               </div>
-              <div class="myz-workspace__nav-handle">
+              <div
+                class="myz-workspace__nav-handle"
+                style={props.navHidden ? "visibility:hidden" : undefined}
+              >
                 <ResizeHandle
                   width={navWidth.value}
                   min={NAV_WIDTH_MIN}
