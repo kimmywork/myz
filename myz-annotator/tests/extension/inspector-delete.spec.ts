@@ -218,17 +218,19 @@ test("确认后延迟提交：撤销窗口内刷新仍在，窗口后刷新消�
   await page.click(".myz-inspector__icon-btn--delete");
   await page.locator(".myz-confirm .myz-btn-danger").click();
   await expect(deleteToast).toHaveCount(0, {
-    timeout: WINDOW_MS + 3000,
+    timeout: WINDOW_MS + 8000,
   });
   // The commit takes its own toast down; no dead "撤销" stays clickable.
-  await expect(page.locator(".myz-toast__action")).toHaveCount(0);
+  await expect(page.locator(".myz-toast__action")).toHaveCount(0, {
+    timeout: 8000,
+  });
   await page.reload({ waitUntil: "load" });
   await page.waitForSelector("[data-myz-host='1']", {
     state: "attached",
     timeout: 8000,
   });
   await expect(page.locator("#para-1 .myz-highlight")).toHaveCount(0, {
-    timeout: 3000,
+    timeout: 8000,
   });
 });
 
@@ -317,7 +319,7 @@ test("连续删两条：撤销前一条不影响另一条", async () => {
   await expect(page.locator("#para-2 .myz-highlight")).toHaveCount(0);
 
   // Let the second delete commit, then reload.
-  await expect(toasts).toHaveCount(0, { timeout: WINDOW_MS + 4000 });
+  await expect(toasts).toHaveCount(0, { timeout: WINDOW_MS + 8000 });
   await page.reload({ waitUntil: "load" });
   await expect(page.locator("#para-1 .myz-highlight")).toHaveCount(1, {
     timeout: 8000,

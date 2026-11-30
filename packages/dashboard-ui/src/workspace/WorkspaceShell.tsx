@@ -220,8 +220,15 @@ export default defineComponent({
           </main>
           {hasPanel.value ? (
             <>
-              {!props.panelWide ? (
-                <div class="myz-workspace__panel-handle">
+              {/*
+               * The handle stays in flow even for a page-owned wide panel:
+               * CSS gives is-panel-open six grid tracks, so removing it would
+               * auto-place the <aside> into the 4px handle track (2026-11-30).
+               */}
+              <div
+                class="myz-workspace__panel-handle"
+                style={props.panelWide ? "visibility:hidden" : undefined}
+              >
                   <ResizeHandle
                     width={panelWidth.value}
                     min={PANEL_WIDTH_MIN}
@@ -244,7 +251,6 @@ export default defineComponent({
                     }}
                   />
                 </div>
-              ) : null}
               <aside
                 ref={panelRef}
                 class="myz-workspace__panel"
