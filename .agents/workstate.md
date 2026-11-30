@@ -5,7 +5,7 @@
 
 ## 当前焦点
 
-- 分支 `fix/inbox-library-snapshot-closeout`（`69e8ba0`）已推送，PR #137 已开（https://github.com/kimmywork/myz/pull/137），CI 运行中。
+- 分支 `fix/inbox-library-snapshot-closeout`，PR #137（https://github.com/kimmywork/myz/pull/137）。已按 CodeRabbit/Gemini 评审修复并推送，等待 CI 重跑。
 - 文库改为**列表唯一视图**（卡片/切换/`dashboardView` 全删）；Inbox 详情改为半屏快照视图；快照定位用 `anchorText`（块/行内标签区别剥离）+ Markdown 兜底，已修 `<li>` 采集；首尾无划线内容只隐藏边界之后的块，保留模糊 hint + 可展开的「…」缝。
 
 ## 状态
@@ -21,7 +21,7 @@
 
 ## 下一步
 
-- 等 PR #137 的 CI / CodeRabbit 结果并处理反馈；合并后删除远端分支。
+- 等 PR #137 CI 重跑结果；合并后删除远端分支。若 `inspector-delete` 再偶发红灯，单独重跑确认（与本轮无关）。
 - `PARKING_LOT.md` 剩 3 条：混合标签名排序、采集缓存变更广播、缓存区总量上限。
 
 ## 参考

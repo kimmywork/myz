@@ -58,9 +58,13 @@ export const useUIStore = defineStore("ui", () => {
    * the store keeps every record so direct detail/viewer links still work.
    */
   const nonKeptTargets = ref<ReadonlySet<string>>(new Set());
+  let latestInboxStatusRequest = 0;
   async function loadInboxStatuses() {
+    const requestId = ++latestInboxStatusRequest;
     try {
       const states = await invoke("myz:inboxListStates");
+      // A slower, earlier refresh must not overwrite a newer status set.
+      if (requestId !== latestInboxStatusRequest) return;
       const targets = new Set<string>();
       for (const row of states ?? []) {
         const parsed = parseInboxRecordId(row.recordId);
@@ -72,7 +76,9 @@ export const useUIStore = defineStore("ui", () => {
       }
       nonKeptTargets.value = targets;
     } catch {
-      nonKeptTargets.value = new Set();
+      // Keep the last known-good exclusions: a failed refresh must never leak
+      // pending/archived records back into the library. The next inbox/sync
+      // event retries.
     }
   }
   let inboxUnsubscribe: (() => void) | null = null;

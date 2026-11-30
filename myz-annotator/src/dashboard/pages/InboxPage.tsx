@@ -2,6 +2,7 @@ import { Button, SelectionBar, UndoBar } from "@myz/dashboard-ui";
 import { IconSearch } from "@myz/shared/icons";
 import { formatDateTime } from "@myz/shared/recordDisplay";
 import { computed, defineComponent } from "vue";
+import { useRouter } from "vue-router";
 import DashboardWorkspaceLayout from "../components/DashboardWorkspaceLayout.jsx";
 import type { WorkspacePageControls } from "../components/DashboardWorkspaceLayout.jsx";
 import DeleteConfirmPopover from "../components/DeleteConfirmPopover.jsx";
@@ -19,6 +20,7 @@ export default defineComponent({
     const a = useInboxQueue();
     const deleteStore = useDeleteStore();
     const highlightsStore = useHighlightsStore();
+    const router = useRouter();
 
     // The whole page's records are marked on the snapshot, not just the one
     // being read — exactly like the library's 详情 view. The active item may
@@ -66,10 +68,17 @@ export default defineComponent({
                 item={a.detailItem.value}
                 pageRecords={detailPageRecords.value}
                 onSelectRecord={(recordId) => {
-                  const item = a.tabItems.value.find(
-                    (candidate) => candidate.record.id === recordId,
-                  );
+                  // A mark on the snapshot may belong to another Inbox tab
+                  // (or to a kept/archived record outside this tab entirely).
+                  const item =
+                    a.tabItems.value.find(
+                      (candidate) => candidate.record.id === recordId,
+                    ) ??
+                    a.workingSet.value.find(
+                      (candidate) => candidate.record.id === recordId,
+                    );
                   if (item) a.openDetail(item);
+                  else void router.push(`/highlights/${recordId}`);
                 }}
                 onClose={a.closeDetail}
                 onRemoveTag={(tag) => {

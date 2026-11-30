@@ -6,7 +6,7 @@ import {
   getRecordKindLabel,
   hostnameForRecord,
 } from "@myz/shared/recordDisplay";
-import { defineComponent } from "vue";
+import { defineComponent, ref } from "vue";
 import type { PropType } from "vue";
 import { useRouter } from "vue-router";
 import { ViewerSnapshotView } from "../highlight-viewer/ViewerSnapshotView.jsx";
@@ -56,6 +56,10 @@ export default defineComponent({
   },
   setup(props) {
     const router = useRouter();
+    const openError = ref("");
+    const reportOpenError = (message: string) => {
+      openError.value = message;
+    };
 
     return () => {
       const record = props.item.record;
@@ -100,15 +104,25 @@ export default defineComponent({
                     class="inline-flex h-8 items-center rounded-control border border-line px-3 text-compact font-semibold text-muted transition hover:border-accent hover:text-accent-text"
                     type="button"
                     onClick={() => {
+                      openError.value = "";
                       if (locator.kind === "epub") {
-                        void openEpubInWorkspace(router, record);
+                        void openEpubInWorkspace(router, record, {
+                          onError: reportOpenError,
+                        });
                       } else if (locator.kind === "pdf-page-rect") {
-                        void openPdfInWorkspace(router, record);
+                        void openPdfInWorkspace(router, record, {
+                          onError: reportOpenError,
+                        });
                       }
                     }}
                   >
                     打开文档
                   </button>
+                  {openError.value ? (
+                    <p class="text-caption text-error" role="status">
+                      {openError.value}
+                    </p>
+                  ) : null}
                 </div>
               ) : (
                 <ViewerSnapshotView

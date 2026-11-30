@@ -1,5 +1,7 @@
 import type { PageSnapshot } from "@myz/core/page-snapshot";
 import { snapshotHeaderLine } from "@myz/core/page-snapshot";
+import { renderMarkdown } from "@myz/shared/markdownRenderer";
+import { sanitizeHtmlString } from "@myz/shared/sanitizeHtml";
 import { computed, defineComponent, nextTick, ref, watch } from "vue";
 import type { PropType } from "vue";
 import { resolveRecordAnchor } from "./snapshot-anchor.js";
@@ -206,6 +208,16 @@ export const ViewerSnapshotView = defineComponent({
       () =>
         placements.value.find((entry) => entry.id === props.activeId) ?? null,
     );
+
+    /**
+     * With no snapshot (or a failed read) the quote would otherwise vanish —
+     * show the captured Markdown text so an Inbox/detail reader can still read
+     * it. The status message stays next to it (CodeRabbit #137 P1).
+     */
+    const fallbackQuoteHtml = computed(() => {
+      const text = props.records.find((r) => r.id === props.activeId)?.text;
+      return text ? sanitizeHtmlString(renderMarkdown(text)) : "";
+    });
 
     /**
      * Fold state per hidden run (2026-11-23 定稿): one 「…」 seam per run;
@@ -497,6 +509,15 @@ export const ViewerSnapshotView = defineComponent({
       () => void focusActiveMark(),
     );
 
+    const fallbackQuote = () =>
+      fallbackQuoteHtml.value ? (
+        <div
+          class="prose prose-sm max-w-none rounded-control border border-line bg-surface-2 p-3 font-read text-compact text-text"
+          data-testid="snapshot-fallback-quote"
+          innerHTML={fallbackQuoteHtml.value}
+        ></div>
+      ) : null;
+
     return () => (
       <div
         class="myz-snapshot-view mt-4 flex min-h-0 flex-col gap-2"
@@ -527,9 +548,12 @@ export const ViewerSnapshotView = defineComponent({
         {loading.value ? (
           <p class="text-compact text-muted">正在读取快照…</p>
         ) : error.value ? (
-          <p class="text-compact text-muted" role="status">
-            {error.value}
-          </p>
+          <>
+            <p class="text-compact text-muted" role="status">
+              {error.value}
+            </p>
+            {fallbackQuote()}
+          </>
         ) : snapshot.value ? (
           <>
             {placements.value.length ? (
@@ -612,9 +636,12 @@ export const ViewerSnapshotView = defineComponent({
             ) : null}
           </>
         ) : (
-          <p class="text-compact text-muted" data-testid="snapshot-empty">
-            这一页还没有快照。在网页上打开它，点「保存快照」。
-          </p>
+          <>
+            <p class="text-compact text-muted" data-testid="snapshot-empty">
+              这一页还没有快照。在网页上打开它，点「保存快照」。
+            </p>
+            {fallbackQuote()}
+          </>
         )}
       </div>
     );

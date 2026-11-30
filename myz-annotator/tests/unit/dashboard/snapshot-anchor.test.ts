@@ -85,6 +85,27 @@ describe("snapshot anchor resolution", () => {
     expect(anchor.matches).toBe(1);
   });
 
+  it("preserves block newlines and strips inline-link spacing (CodeRabbit #137)", () => {
+    const twoParagraphs = "第一段\n\n第二段";
+    expect(recordAnchorText({ text: twoParagraphs })).toBe("第一段\n\n第二段");
+    expect(
+      resolveSnapshotAnchor(
+        recordAnchorText({ text: twoParagraphs }),
+        "第一段 第二段",
+      ).status,
+    ).toBe("located");
+    expect(
+      recordAnchorText({ text: "该事件仅公开 [原生 MIME 类型](https://x)" }),
+    ).toBe("该事件仅公开原生 MIME 类型");
+  });
+
+  it("strips a fenced code language identifier", () => {
+    expect(recordAnchorText({ text: "```js\nanswer()\n```" })).toBe(
+      "answer()\n",
+    );
+    expect(recordAnchorText({ text: "```\nanswer()\n```" })).toBe("answer()\n");
+  });
+
   it("prefers the stored plain anchor over a Markdown strip", () => {
     expect(
       recordAnchorText({

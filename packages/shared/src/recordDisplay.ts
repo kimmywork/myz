@@ -82,7 +82,9 @@ export function recordToMarkdown(record: MyZRecord): string {
  */
 export function markdownToPlainText(value: string): string {
   return value
-    .replace(/```[\s\S]*?```/g, (block) => block.slice(3, -3))
+    // Drop the optional language identifier along with the opening fence, but
+    // keep the first code line when there is no identifier (CodeRabbit #137).
+    .replace(/```(?:[^\n`]*\n)?([\s\S]*?)```/g, "$1")
     .replace(/`([^`]+)`/g, "$1")
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
@@ -109,7 +111,7 @@ export function markdownToPlainText(value: string): string {
     .replace(/([，、])\s+(?=[A-Za-z0-9])/g, "$1")
     // Defuddle also puts a space around inline <a>/<strong> between CJK
     // characters (公开<a>原生</a> → "公开 原生"); the DOM text has none.
-    .replace(/([\u3400-\u9fff])\s+(?=[\u3400-\u9fff])/g, "$1")
+    .replace(/([\u3400-\u9fff])[ \t]+(?=[\u3400-\u9fff])/g, "$1")
 }
 
 /**

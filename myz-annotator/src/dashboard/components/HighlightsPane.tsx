@@ -63,8 +63,12 @@ export default defineComponent({
         .map((record) => record.id)
         .filter((id) => !deleteStore.pendingIds.has(id)),
     );
+    // Prune against the complete *filtered* set, not the stored records: a
+    // record archived elsewhere (or made pending) must leave the selection so
+    // a later batch action cannot delete a row the user cannot see. This is
+    // the full filtered list, not the paginated slice.
     watch(
-      () => highlightsStore.highlights,
+      () => uiStore.filteredHighlights,
       (records) => {
         selection.prune(new Set(records.map((record) => record.id)));
       },
@@ -76,7 +80,7 @@ export default defineComponent({
       (pending) => {
         selection.prune(
           new Set(
-            highlightsStore.highlights
+            uiStore.filteredHighlights
               .map((record) => record.id)
               .filter((id) => !pending.has(id)),
           ),
@@ -85,7 +89,7 @@ export default defineComponent({
     );
 
     const selectedRecords = computed(() =>
-      highlightsStore.highlights.filter(
+      uiStore.filteredHighlights.filter(
         (record) =>
           selection.has(record.id) && !deleteStore.pendingIds.has(record.id),
       ),

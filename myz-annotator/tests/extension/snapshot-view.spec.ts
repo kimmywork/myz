@@ -126,9 +126,7 @@ test("viewer_hides_edge_runs_and_folds_only_the_interior", async () => {
   // The trailing seam opens the footer from the mark downwards; the revealed
   // block lands above the seam, not below it.
   await view
-    .locator(
-      '.myz-snapshot-tear[data-gap="2"] .myz-snapshot-tear-half[data-side="up"]',
-    )
+    .locator('.myz-snapshot-fold-hint[data-gap="2"][data-side="up"]')
     .click();
   await expect(view.locator('[data-revealed="gap-2-up"]')).toContainText(
     "after",
