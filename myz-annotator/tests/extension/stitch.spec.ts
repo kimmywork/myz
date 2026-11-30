@@ -104,10 +104,7 @@ test("staging_picker_saves_image_records_and_opens_stitch_without_selection", as
   await stitch.reload();
   await stitch.waitForSelector(".staging-item", { timeout: 8000 });
   await stitch.locator(".staging-item").first().click();
-  await stitch
-    .getByRole("button", { name: "存为记录" })
-    .first()
-    .click();
+  await stitch.getByRole("button", { name: "存为记录" }).first().click();
   await expect(stitch.locator(".staging-toolbar")).toContainText(
     "已存为 1 条记录",
   );
