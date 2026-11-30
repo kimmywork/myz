@@ -1,8 +1,10 @@
 import type { PageSnapshot } from "@myz/core/page-snapshot";
 import { snapshotHeaderLine } from "@myz/core/page-snapshot";
+import { renderMarkdown } from "@myz/shared/markdownRenderer";
+import { sanitizeHtmlString } from "@myz/shared/sanitizeHtml";
 import { computed, defineComponent, nextTick, ref, watch } from "vue";
 import type { PropType } from "vue";
-import { resolveSnapshotAnchor } from "./snapshot-anchor.js";
+import { resolveRecordAnchor } from "./snapshot-anchor.js";
 import {
   renderSnapshotBody,
   snapshotTextOf,
@@ -19,6 +21,7 @@ import { invoke } from "@/messaging/invoke.js";
 type PageRecordRef = {
   id: string;
   text?: string;
+  anchorText?: string;
   note?: string;
   color?: string;
   style?: unknown;
@@ -109,12 +112,13 @@ export const ViewerSnapshotView = defineComponent({
      */
     const placements = computed(() => {
       if (!snapshot.value) return [];
-      const text = snapshotTextOf(snapshot.value.html);
-      return props.records.map((record) => ({
-        id: record.id,
-        text: record.text || "",
-        anchor: resolveSnapshotAnchor(record.text, text),
-      }));
+      const haystack = snapshotTextOf(snapshot.value.html);
+      return props.records.map((record) => {
+        // Snapshots hold flattened DOM text; record.text is Markdown. Compare
+        // plain text, falling back across both representations (2026-11-27).
+        const { text: needle, anchor } = resolveRecordAnchor(record, haystack);
+        return { id: record.id, text: needle, anchor };
+      });
     });
 
     const locatedMarks = computed<SnapshotMark[]>(() =>
@@ -206,6 +210,16 @@ export const ViewerSnapshotView = defineComponent({
     );
 
     /**
+     * With no snapshot (or a failed read) the quote would otherwise vanish —
+     * show the captured Markdown text so an Inbox/detail reader can still read
+     * it. The status message stays next to it (CodeRabbit #137 P1).
+     */
+    const fallbackQuoteHtml = computed(() => {
+      const text = props.records.find((r) => r.id === props.activeId)?.text;
+      return text ? sanitizeHtmlString(renderMarkdown(text)) : "";
+    });
+
+    /**
      * Fold state per hidden run (2026-11-23 定稿): one 「…」 seam per run;
      * its halves unfold a block at a time, the glyph unfolds all. Plain on
      * purpose (not a ref): reveals repaint the DOM in place and must NOT
@@ -256,8 +270,15 @@ export const ViewerSnapshotView = defineComponent({
       if (Math.abs(delta) > 1) {
         // Instant compensation, same frame: a smooth glide would move the
         // anchor mid-flight, violating 「点击部分的位置始终保持不变」.
-        const container = root.closest(".myz-workspace__body");
-        (container as HTMLElement | null)?.scrollBy({ top: delta });
+        // The library scrolls .myz-workspace__body; the Inbox panel scrolls
+        // its own overflow-y-auto wrapper. Find whichever actually owns it.
+        let container: HTMLElement | null = root.parentElement;
+        while (container) {
+          const overflow = getComputedStyle(container).overflowY;
+          if (overflow === "auto" || overflow === "scroll") break;
+          container = container.parentElement;
+        }
+        container?.scrollBy({ top: delta });
       }
     }
 
@@ -447,7 +468,20 @@ export const ViewerSnapshotView = defineComponent({
       ) as HTMLElement | null;
       if (target && bodyRef.value?.contains(target)) {
         const gap = Number(target.getAttribute("data-gap") || "-1");
-        const side = target.getAttribute("data-side");
+        const seam = target.closest(".myz-snapshot-tear") as HTMLElement | null;
+        // An edge seam has only one annotated neighbour; both halves open
+        // toward that neighbour (below the leading run, above the trailing).
+        const upRegion = Number(seam?.getAttribute("data-up-region") ?? "-1");
+        const downRegion = Number(
+          seam?.getAttribute("data-down-region") ?? "-1",
+        );
+        const edgeSide =
+          seam && (upRegion === -1 || downRegion === -1)
+            ? upRegion === -1
+              ? "down"
+              : "up"
+            : null;
+        const side = edgeSide ?? target.getAttribute("data-side");
         if (gap >= 0 && (side === "up" || side === "down")) {
           revealStep(gap, side, target);
         }
@@ -482,6 +516,15 @@ export const ViewerSnapshotView = defineComponent({
       () => void focusActiveMark(),
     );
 
+    const fallbackQuote = () =>
+      fallbackQuoteHtml.value ? (
+        <div
+          class="prose prose-sm max-w-none rounded-control border border-line bg-surface-2 p-3 font-read text-compact text-text"
+          data-testid="snapshot-fallback-quote"
+          innerHTML={fallbackQuoteHtml.value}
+        ></div>
+      ) : null;
+
     return () => (
       <div
         class="myz-snapshot-view mt-4 flex min-h-0 flex-col gap-2"
@@ -512,9 +555,12 @@ export const ViewerSnapshotView = defineComponent({
         {loading.value ? (
           <p class="text-compact text-muted">正在读取快照…</p>
         ) : error.value ? (
-          <p class="text-compact text-muted" role="status">
-            {error.value}
-          </p>
+          <>
+            <p class="text-compact text-muted" role="status">
+              {error.value}
+            </p>
+            {fallbackQuote()}
+          </>
         ) : snapshot.value ? (
           <>
             {placements.value.length ? (
@@ -597,9 +643,12 @@ export const ViewerSnapshotView = defineComponent({
             ) : null}
           </>
         ) : (
-          <p class="text-compact text-muted" data-testid="snapshot-empty">
-            这一页还没有快照。在网页上打开它，点「保存快照」。
-          </p>
+          <>
+            <p class="text-compact text-muted" data-testid="snapshot-empty">
+              这一页还没有快照。在网页上打开它，点「保存快照」。
+            </p>
+            {fallbackQuote()}
+          </>
         )}
       </div>
     );
