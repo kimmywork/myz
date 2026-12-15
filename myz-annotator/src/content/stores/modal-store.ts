@@ -2,6 +2,7 @@ import {
   isHighlightRecord,
   normalizeHighlightStyle,
 } from "@myz/shared/highlightUtils";
+import { recordAnchorText } from "@myz/shared/recordDisplay";
 import { serializeRange } from "@myz/shared/serializer";
 import { mergeTags } from "@myz/shared/tags";
 import {
@@ -26,6 +27,7 @@ import {
   updateExistingHighlight,
   updateHighlightIndicators,
 } from "../highlight-state";
+import { useSnapshotCapture } from "../snapshot/use-snapshot-capture.js";
 import { useNotificationStore } from "./notification-store";
 import { usePreferenceStore } from "./preference-store";
 import { useToolbarStore } from "./toolbar-store";
@@ -81,6 +83,22 @@ const DEFAULT_OPTION = {
 export const useModalStore = defineStore("modal", () => {
   const toolbarStore = useToolbarStore();
   const preferenceStore = usePreferenceStore();
+  const snapshot = useSnapshotCapture();
+
+  /**
+   * A highlight/note now always captures its page snapshot on save — the
+   * content script is the only context with the live DOM (2026-11-30).
+   * The manual camera button still works for re-capturing later.
+   */
+  async function captureSnapshot(record: MyZRecord) {
+    await snapshot.save(
+      recordAnchorText({
+        text: record.text || "",
+        anchorText: record.anchorText,
+      }),
+      { quiet: true },
+    );
+  }
 
   const modalState = ref<ModalState>({ ...state });
   const modalOpenOptions = ref<ModalOpenOptions>({ ...DEFAULT_OPTION });
@@ -232,6 +250,7 @@ export const useModalStore = defineStore("modal", () => {
             addModalKnownTags(stored.tags || tags);
             updateHighlightIndicators();
           }
+          await captureSnapshot(record);
         }
       } else {
         const payloadToSave = {
@@ -249,6 +268,7 @@ export const useModalStore = defineStore("modal", () => {
             addModalKnownTags(stored.tags || tags);
             updateHighlightIndicators();
           }
+          await captureSnapshot(record);
         }
       }
       saved = true;

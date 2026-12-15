@@ -1,4 +1,4 @@
-import { Check, Images, RotateCcw, Trash2 } from "@lucide/vue";
+import { Check, Images, LayoutGrid, RotateCcw, Trash2 } from "@lucide/vue";
 import { confirmDestructive } from "@myz/shared/dialogs";
 import { defineComponent, onMounted, ref } from "vue";
 import { formatAssetSize, type StagedAssetKind } from "../staged-asset";
@@ -17,7 +17,7 @@ const KIND_LABEL: Record<StagedAssetKind, string> = {
  */
 export default defineComponent({
   name: "StitchStagingPicker",
-  emits: ["import"],
+  emits: ["import", "edit"],
   setup(_props, { emit }) {
     const staging = useStagingStore();
     const selected = ref<Set<string>>(new Set());
@@ -83,6 +83,14 @@ export default defineComponent({
               </div>
             </div>
             <div class="staging-head-actions">
+              <Button
+                variant="ghost"
+                icon={<LayoutGrid size={15} />}
+                title="不选择图片，直接进入拼图（可点击或拖入本地图片）"
+                onClick={() => emit("edit")}
+              >
+                拼图
+              </Button>
               <Button
                 variant="ghost"
                 icon={<RotateCcw size={15} />}

@@ -46,6 +46,18 @@ export default defineComponent({
                   onResume={deleteStore.resume}
                 />
               ) : null}
+              {uiStore.inboxStatusError ? (
+                <p class="text-caption text-error" role="status">
+                  {uiStore.inboxStatusError}{" "}
+                  <button
+                    class="btn-link"
+                    type="button"
+                    onClick={() => uiStore.retryInboxStatus()}
+                  >
+                    重试
+                  </button>
+                </p>
+              ) : null}
               {highlightsStore.operationStatus ? (
                 <p
                   class="text-caption text-muted"

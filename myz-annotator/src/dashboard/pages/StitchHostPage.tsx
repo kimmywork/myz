@@ -5,7 +5,7 @@ import DashboardWorkspaceLayout from "../components/DashboardWorkspaceLayout.jsx
  * Workspace host for the stitch editor (2026-11-23): the editor page itself
  * runs unchanged in a same-origin iframe (same pattern as `/read`), so 拼图
  * lives on the rail and stays in the one workspace tab. Its capture-cache
- * picker (「缓存区」) reads the same staged assets the 素材 page shows.
+ * picker (「缓存区」) is now the only surface for staged assets.
  */
 export default defineComponent({
   name: "StitchHostPage",

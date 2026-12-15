@@ -40,8 +40,8 @@ export interface RowRemoval<T> {
 
 /**
  * Shared "rows disappear now, really go when the undo window ends" wiring for
- * a list surface (§4.30). Two pages use it: the reader list (with a durable
- * intent) and the 素材 page (local-only captures, no intent).
+ * a list surface (§4.30). Shared by the reader list (with a durable intent);
+ * capture-cache removal lives in the stitch store instead.
  *
  * Each removal keeps its own group and undo bar (`flushPrevious: false`), and
  * every callback only touches its own ids, so a second removal is never

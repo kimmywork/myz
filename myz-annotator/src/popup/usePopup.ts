@@ -17,7 +17,6 @@ import { computed, onMounted, onUnmounted, ref } from "vue";
 import { getActiveTab, getPageHighlightState } from "./tabs.js";
 import { subscribeRefresh } from "@/messaging/changeRefresh";
 import { invoke } from "@/messaging/invoke";
-import { resolvePdfTargetUrl } from "@/pdf/detect.js";
 
 const log = createLogger("popup");
 
@@ -188,23 +187,8 @@ export function usePopup() {
     chrome.tabs.create({ url });
   }
 
-  const openLibrary = () => void openWorkspace("#/highlights");
-
-  /** 阅读：当前标签是 PDF 就直接内嵌打开该文档，否则打开阅读页。 */
-  async function openReading() {
-    const target = await resolvePdfTargetUrl(rawPageUrl.value);
-    if (target) {
-      await openWorkspace(
-        `#/read?kind=pdf&src=${encodeURIComponent(`url=${encodeURIComponent(target)}`)}`,
-      );
-      return;
-    }
-    await openWorkspace("#/readers");
-  }
-
-  const openStitch = () => void openWorkspace("#/stitch");
-
-  const openSettings = () => void openWorkspace("#/settings");
+  // One entry: the workspace dashboard. Everything else is reachable there.
+  const openDashboard = () => void openWorkspace("#/highlights");
 
   let unsubscribe: (() => void) | null = null;
 
@@ -246,9 +230,6 @@ export function usePopup() {
     loadHighlights,
     handleSearch,
     handleItemAction,
-    openLibrary,
-    openReading,
-    openStitch,
-    openSettings,
+    openDashboard,
   };
 }

@@ -85,6 +85,25 @@ test("stitch_editor_imports_cache_and_switches_modes", async () => {
   await stitch.waitForSelector(".stage-canvas");
 });
 
+test("staging_picker_opens_stitch_without_selection", async () => {
+  const stitch = await harness.openStitch();
+  await send(stitch, "myz:clearStagedAssets");
+  const dataUrl = await makePngDataUrl(stitch);
+  await stagePng(stitch, dataUrl, "pic");
+  await stitch.reload();
+  await stitch.waitForSelector(".staging-item", { timeout: 8000 });
+
+  // 拼图 entry works with no image selected: the empty editor's dropzone
+  // accepts click-to-pick and drag-in local files.
+  await stitch.getByRole("button", { name: "拼图" }).click();
+  await stitch.waitForSelector(".dropzone", { timeout: 8000 });
+  await expect(stitch.locator(".dropzone")).toContainText(
+    "点击或拖拽图片到这里",
+  );
+  // Image records are not designed yet: no 存为记录 action in the picker.
+  await expect(stitch.getByRole("button", { name: "存为记录" })).toHaveCount(0);
+});
+
 test("selection_screenshot_stages_and_names", async () => {
   const stitch = await harness.openStitch();
   await send(stitch, "myz:clearStagedAssets");
