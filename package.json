@@ -72,7 +72,7 @@
     "vue-tsc": "^3.3.5"
   },
   "overrides": {
-    "postcss-selector-parser": "^7.1.6",
+    "postcss-selector-parser": "^7.2.1",
     "@typescript-eslint/typescript-estree": {
       "minimatch": "^11.0.1"
     }
