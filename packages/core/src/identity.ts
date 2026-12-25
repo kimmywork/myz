@@ -24,7 +24,11 @@ export function recordIdFor(kind: RecordIdKind, id: string): string {
   return `${PREFIX_BY_KIND[kind]}${id}`;
 }
 
-/** Highlight records live in the main stream under `h:<id>`. */
+/**
+ * All records live in the main stream under `h:<id>` — the prefix denotes a
+ * record, not specifically a highlight. Clip/bookmark/image records share it
+ * too, so workflow/sync keys stay stable when a new record kind is added.
+ */
 export function recordIdForHighlight(id: string): string {
   return recordIdFor("highlight", id);
 }

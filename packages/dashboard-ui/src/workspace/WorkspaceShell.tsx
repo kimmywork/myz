@@ -40,9 +40,13 @@ export default defineComponent({
     /** Narrow-screen nav drawer is controlled by the page that fills it. */
     navOpen: { type: Boolean, default: false },
     onCloseNav: Function as PropType<() => void>,
+    /** Page-owned nav hide (e.g. Inbox preview): keeps the slot mounted. */
+    navHidden: { type: Boolean, default: false },
     /** Right detail panel (§4.27); below 1200 it becomes an overlay. */
     panelOpen: { type: Boolean, default: false },
     onClosePanel: Function as PropType<() => void>,
+    /** Snapshot/context panels need room; use half the workspace instead of 280px. */
+    panelWide: { type: Boolean, default: false },
   },
   setup(props, { slots }) {
     const storage = browserWidthStorage()
@@ -108,13 +112,18 @@ export default defineComponent({
     watch([() => props.panelOpen, isNarrow], () => {
       void setupPanelTrap()
     })
-    const navCollapsed = computed(() => navWidth.value === 0)
+    const navCollapsed = computed(
+      () => props.navHidden || navWidth.value === 0,
+    )
 
     const style = computed(() => ({
       "--ws-nav-w": navCollapsed.value
         ? "0px"
         : `${Math.round(navWidth.value)}px`,
-      "--ws-panel-w": `${Math.round(panelWidth.value)}px`,
+      // A wide panel is page-owned (not a user resize preference).
+      "--ws-panel-w": props.panelWide
+        ? "max(50vw, 480px)"
+        : `${Math.round(panelWidth.value)}px`,
     }))
 
     function onKeydown(event: KeyboardEvent) {
@@ -145,7 +154,7 @@ export default defineComponent({
     })
 
     return () => {
-      // Pages without nav content (素材/阅读/查看器) get no nav column at
+      // Pages without nav content (阅读/查看器) get no nav column at
       // all — an empty 240px column is worse than none (§4.27: the page only
       // fills regions; regions without content are not drawn).
       const hasNav = Boolean(slots.nav)
@@ -173,7 +182,10 @@ export default defineComponent({
               >
                 {slots.nav?.()}
               </div>
-              <div class="myz-workspace__nav-handle">
+              <div
+                class="myz-workspace__nav-handle"
+                style={props.navHidden ? "visibility:hidden" : undefined}
+              >
                 <ResizeHandle
                   width={navWidth.value}
                   min={NAV_WIDTH_MIN}
@@ -208,29 +220,37 @@ export default defineComponent({
           </main>
           {hasPanel.value ? (
             <>
-              <div class="myz-workspace__panel-handle">
-                <ResizeHandle
-                  width={panelWidth.value}
-                  min={PANEL_WIDTH_MIN}
-                  max={PANEL_WIDTH_MAX}
-                  defaultValue={PANEL_WIDTH_DEFAULT}
-                  label="右栏宽度"
-                  invert
-                  testId="workspace-panel-handle"
-                  onResize={(next: number) => {
-                    panelWidth.value = next
-                  }}
-                  onReset={() => {
-                    panelWidth.value = PANEL_WIDTH_DEFAULT
-                  }}
-                  onToggleCollapse={() => {
-                    panelWidth.value = toggleCollapsed(
-                      panelWidth.value,
-                      PANEL_WIDTH_DEFAULT,
-                    )
-                  }}
-                />
-              </div>
+              {/*
+               * The handle stays in flow even for a page-owned wide panel:
+               * CSS gives is-panel-open six grid tracks, so removing it would
+               * auto-place the <aside> into the 4px handle track (2026-11-30).
+               */}
+              <div
+                class="myz-workspace__panel-handle"
+                style={props.panelWide ? "visibility:hidden" : undefined}
+              >
+                  <ResizeHandle
+                    width={panelWidth.value}
+                    min={PANEL_WIDTH_MIN}
+                    max={PANEL_WIDTH_MAX}
+                    defaultValue={PANEL_WIDTH_DEFAULT}
+                    label="右栏宽度"
+                    invert
+                    testId="workspace-panel-handle"
+                    onResize={(next: number) => {
+                      panelWidth.value = next
+                    }}
+                    onReset={() => {
+                      panelWidth.value = PANEL_WIDTH_DEFAULT
+                    }}
+                    onToggleCollapse={() => {
+                      panelWidth.value = toggleCollapsed(
+                        panelWidth.value,
+                        PANEL_WIDTH_DEFAULT,
+                      )
+                    }}
+                  />
+                </div>
               <aside
                 ref={panelRef}
                 class="myz-workspace__panel"

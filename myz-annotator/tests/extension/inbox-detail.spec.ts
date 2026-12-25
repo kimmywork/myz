@@ -84,6 +84,20 @@ test("row_click_opens_the_detail_panel_and_esc_restores_focus", async () => {
   await expect(dash.locator('[data-testid="inbox-detail"]')).toHaveCount(0);
 });
 
+test("detail_panel_keeps_half_the_workspace_on_wide_screens", async () => {
+  const dash = await harness.open("/inbox");
+  await seedTwo(dash);
+  await dash.setViewportSize({ width: 1440, height: 900 });
+  await dash.locator('[data-testid="inbox-row"]').first().click();
+  const panel = dash.locator('[data-testid="workspace-panel"]');
+  await expect(panel).toBeVisible();
+  const box = await panel.boundingBox();
+  expect(box).not.toBeNull();
+  // The wide panel must land in its grid track, not the 4px handle track.
+  expect(box!.width).toBeGreaterThanOrEqual(700);
+  expect(box!.x + box!.width).toBeGreaterThanOrEqual(1436);
+});
+
 test("panel_is_an_overlay_below_1200_and_a_bottom_sheet_below_640", async () => {
   const dash = await harness.open("/inbox");
   await seedTwo(dash);

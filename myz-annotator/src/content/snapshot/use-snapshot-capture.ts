@@ -12,6 +12,7 @@
  * exists when it does not.
  */
 import { createLogger } from "@myz/shared/logger";
+import { recordAnchorText } from "@myz/shared/recordDisplay";
 import { ref } from "vue";
 import { useNotificationStore } from "../stores/notification-store.js";
 import type { ExtractedSnapshot } from "./extract.js";
@@ -31,9 +32,17 @@ export function useSnapshotCapture() {
    *   that define the span (redundant with the page's records, kept for
    *   clarity at the call site).
    */
-  async function save(recordText?: string): Promise<boolean> {
+  async function save(
+    recordText?: string,
+    options: { quiet?: boolean } = {},
+  ): Promise<boolean> {
     if (saving.value) return false;
     saving.value = true;
+    // Auto-capture on save already has a "已保存" toast; don't stack another.
+    const note = (message: string) => {
+      if (options.quiet) log.info(message);
+      else notify.notify({ message });
+    };
     try {
       const url = window.location.href;
       // 这页全部划线的文本：快照范围 = 包含它们的连续区域。
@@ -42,7 +51,11 @@ export function useSnapshotCapture() {
       try {
         const records = await invoke("myz:getHighlightsForUrl", { url });
         recordTexts = (records ?? []).map(
-          (record: { text?: string }) => record.text,
+          (record: { text?: string; anchorText?: string }) =>
+            recordAnchorText({
+              text: record.text || "",
+              anchorText: record.anchorText,
+            }),
         );
       } catch (error) {
         // 查询失败不等于「这页没有划线」：只按起始那条定范围会把同页其他
@@ -57,7 +70,7 @@ export function useSnapshotCapture() {
       // 上面的 await 期间页面可能已经跳转（SPA）：那时 document 是**新页面**
       // 的 DOM，用旧 url 存下去会覆盖旧页面的快照（CodeRabbit #136）。
       if (window.location.href !== url) {
-        notify.notify({ message: "页面已经切换，快照未保存" });
+        note("页面已经切换，快照未保存");
         return false;
       }
       const snapshot: ExtractedSnapshot = lookupFailed
@@ -67,7 +80,7 @@ export function useSnapshotCapture() {
             recordTexts,
           });
       if (!snapshot.html) {
-        notify.notify({ message: "页面正文为空，无法保存快照" });
+        note("页面正文为空，无法保存快照");
         return false;
       }
 
@@ -81,17 +94,17 @@ export function useSnapshotCapture() {
 
       if (!result?.ok) {
         // Never pretend: the quota failure is shown as a failure.
-        notify.notify({ message: result?.error ?? "快照保存失败" });
+        note(result?.error ?? "快照保存失败");
         return false;
       }
       if (result.announceEviction) {
-        notify.notify({ message: "已保存快照；空间不足，最旧的快照已被清理" });
+        note("已保存快照；空间不足，最旧的快照已被清理");
       } else {
-        notify.notify({ message: "已保存快照" });
+        note("已保存快照");
       }
       return true;
     } catch (error) {
-      notify.notify({ message: `快照保存失败：${(error as Error).message}` });
+      note(`快照保存失败：${(error as Error).message}`);
       return false;
     } finally {
       saving.value = false;

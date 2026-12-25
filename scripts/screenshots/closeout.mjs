@@ -49,7 +49,7 @@ const WIDTHS = [1440, 1280, 900, 640];
 const THEMES = ["light", "dark"];
 
 /** Surfaces the acceptance list names. */
-const ALL_SURFACES = ["settings", "assets", "readers", "viewer", "popup", "content"];
+const ALL_SURFACES = ["settings", "stitch", "readers", "viewer", "popup", "content"];
 
 /** `--surface readers` narrows the run; repeating it takes several. */
 const requested = process.argv
@@ -655,8 +655,8 @@ for (const theme of THEMES) {
       case "settings":
         await page.goto(dashboard("/settings/highlight/preferences"));
         break;
-      case "assets":
-        await page.goto(dashboard("/assets"));
+      case "stitch":
+        await page.goto(dashboard("/stitch"));
         break;
       case "readers":
         await page.goto(dashboard("/readers"));
